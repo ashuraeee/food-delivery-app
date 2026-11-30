@@ -461,6 +461,30 @@ def admin():
                            total=total, statuses=STATUSES, log=SQL_LOG[:12])
 
 
+# ===== ТАБЛИЦЫ БАЗЫ: список таблиц и их записи (как в pgAdmin, только проще) =====
+@app.route('/tables')
+@app.route('/tables/<name>')
+@admin_required
+def tables_page(name=None):
+    # Все таблицы схемы public с количеством строк
+    names = [r[0] for r in query("""SELECT table_name FROM information_schema.tables
+                                  WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+                                  ORDER BY table_name""")]
+    tables = [(t, query('SELECT COUNT(*) FROM "%s"' % t)[0][0]) for t in names]
+    columns, rows, struct = [], [], []
+    if name in names:
+        # Структура таблицы: столбцы и типы
+        struct = query("""SELECT column_name, data_type, is_nullable, column_default
+                          FROM information_schema.columns
+                          WHERE table_schema = 'public' AND table_name = %s
+                          ORDER BY ordinal_position""", (name,))
+        columns = [c[0] for c in struct]
+        # Записи таблицы (последние 200)
+        rows = query('SELECT * FROM "%s" ORDER BY 1 DESC LIMIT 200' % name)
+    return render_template('tables.html', tables=tables, name=name if name in names else None,
+                           columns=columns, rows=rows, struct=struct)
+
+
 # ===== SQL: журнал команд + консоль для SELECT =====
 @app.route('/sql', methods=['GET', 'POST'])
 @admin_required

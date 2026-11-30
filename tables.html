@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Таблицы БД{% endblock %}
+{% block content %}
+  <h1 class="page-title">Таблицы базы данных</h1>
+  <p class="hint">PostgreSQL · схема public · нажмите на таблицу, чтобы увидеть её столбцы и записи</p>
+  <div style="display:grid; grid-template-columns:260px 1fr; gap:18px; align-items:start">
+    <div class="card" style="padding:10px">
+      {% for t, cnt in tables %}
+        <a href="/tables/{{ t }}" style="display:flex; justify-content:space-between; padding:9px 12px; border-radius:8px; text-decoration:none; color:#111; {% if t == name %}background:#111; color:#fff{% endif %}">
+          <span>{{ t }}</span><span style="opacity:.6">{{ cnt }}</span>
+        </a>
+      {% endfor %}
+    </div>
+    <div>
+      {% if name %}
+      <div class="card">
+        <h2>{{ name }} — структура</h2>
+        <div class="restable"><table>
+          <tr><th>Столбец</th><th>Тип</th><th>NULL</th><th>По умолчанию</th></tr>
+          {% for c in struct %}<tr><td><b>{{ c[0] }}</b></td><td>{{ c[1] }}</td><td>{{ 'да' if c[2] == 'YES' else 'нет' }}</td><td style="color:#777">{{ c[3] or '' }}</td></tr>{% endfor %}
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>{{ name }} — записи ({{ rows|length }})</h2>
+        <p class="hint">SELECT * FROM {{ name }} ORDER BY 1 DESC LIMIT 200</p>
+        <div class="restable"><table>
+          <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+          {% for r in rows %}<tr>{% for v in r %}<td>{{ v if v is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}
+        </table></div>
+      </div>
+      {% else %}
+      <div class="card"><p class="hint" style="margin:0">Выберите таблицу слева</p></div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
