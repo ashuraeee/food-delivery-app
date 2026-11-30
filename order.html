@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Заказ № {{ o[0] }}{% endblock %}
+{% block content %}
+  <!-- Страница сама обновляется каждые 15 секунд -->
+  {% if o[3] not in ['delivered', 'cancelled'] %}<meta http-equiv="refresh" content="15">{% endif %}
+  <a href="/my-orders" class="muted">← Мои заказы</a>
+  <div class="box" style="margin-top:12px">
+    <div class="muted">Заказ № {{ o[0] }} · {{ o[5].strftime('%d.%m.%Y %H:%M') }}</div>
+    <div class="track-status {{ o[3] }}">{{ status_ru[o[3]] }}</div>
+    {% if o[3] == 'cancelled' %}
+      <div class="flash err">Заказ отменён</div>
+    {% else %}
+      <div class="steps">
+        {% for s in steps %}
+        <div class="st {% if loop.index0 <= step %}done{% endif %} {% if loop.index0 == step %}now{% endif %}">{{ status_ru[s] }}</div>
+        {% endfor %}
+      </div>
+      {% if o[3] != 'delivered' %}<p class="hint" style="text-align:center">Статус обновляется автоматически</p>{% endif %}
+    {% endif %}
+  </div>
+
+  <div class="checkout">
+    <div class="box">
+      <h2>{{ o[2] }}</h2>
+      {% for it in items %}
+      <div class="cart-item">
+        <div class="nm">{{ it[0] }}<div class="muted">{{ it[1] }} × {{ it[2]|int }} ₸</div></div>
+        <div class="sum">{{ it[3]|int }} ₸</div>
+      </div>
+      {% endfor %}
+      <div class="cart-line"><span>Доставка</span><span class="free">Доставка бесплатно</span></div>
+      <div class="cart-line cart-total"><span>Итого</span><span>{{ o[4]|int }} ₸</span></div>
+    </div>
+    <div class="box">
+      <h2>Доставка</h2>
+      <div>{{ o[6] }}{% if o[7] %}, кв. {{ o[7] }}{% endif %}</div>
+      {% if o[8] %}<p class="muted">Комментарий: {{ o[8] }}</p>{% endif %}
+      <p class="muted">Курьер: {{ o[9] or 'ещё не назначен' }}</p>
+    </div>
+  </div>
+{% endblock %}

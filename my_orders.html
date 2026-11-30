@@ -2,24 +2,28 @@
 {% block title %}Мои заказы{% endblock %}
 {% block content %}
   <h1 class="page-title">Мои заказы</h1>
-  <form method="get" action="/my-orders" class="row" style="max-width:420px">
-    <select name="client_id">
-      {% for c in clients %}<option value="{{ c[0] }}" {% if c[0] == client_id %}selected{% endif %}>{{ c[1] }}</option>{% endfor %}
-    </select>
-    <button style="margin-top:0">Показать</button>
-  </form>
-  <div class="card" style="margin-top:18px">
-    <table>
-      <tr><th>№</th><th>Ресторан</th><th>Статус</th><th>Сумма, ₸</th><th>Создан</th></tr>
-      {% for o in orders %}
-      <tr>
-        <td>{{ o[0] }}</td><td>{{ o[1] }}</td>
-        <td><span class="badge b-{{ o[2] }}">{{ o[2] }}</span></td>
-        <td>{{ o[3] }}</td><td>{{ o[4].strftime('%d.%m.%Y %H:%M') }}</td>
-      </tr>
-      {% else %}
-      <tr><td colspan="5" class="muted">Заказов пока нет</td></tr>
-      {% endfor %}
-    </table>
-  </div>
+  {% if orders is none %}
+    <!-- Телефона в сессии нет: спрашиваем -->
+    <form method="post" action="/my-orders" class="box" style="max-width:420px">
+      <h2>Введите телефон, чтобы найти заказы</h2>
+      <input name="phone" placeholder="+77011234567" required>
+      <button class="btn-big">Найти заказы</button>
+    </form>
+  {% else %}
+    <p class="hint">Телефон: {{ session.phone }} · <a href="/my-orders/forget">другой номер</a></p>
+    {% for o in orders %}
+    <a class="order-card" href="/order/{{ o[0] }}">
+      <div>
+        <div class="r">{{ o[1] }}</div>
+        <div class="muted">№ {{ o[0] }} · {{ o[4].strftime('%d.%m.%Y %H:%M') }} · блюд: {{ o[5] or 0 }}</div>
+      </div>
+      <div>
+        <div class="s">{{ o[3]|int }} ₸</div>
+        <span class="badge b-{{ o[2] }}">{{ status_ru[o[2]] }}</span>
+      </div>
+    </a>
+    {% else %}
+    <div class="box muted">Заказов пока нет — <a href="/">выберите ресторан</a></div>
+    {% endfor %}
+  {% endif %}
 {% endblock %}

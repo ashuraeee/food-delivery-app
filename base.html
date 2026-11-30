@@ -68,6 +68,70 @@
   .sqllog .rollback, .sqllog .error { color:#FF5A5F; font-weight:bold; }
   .sqlbox { width:100%; min-height:90px; font-family:Consolas,monospace; font-size:14px; padding:10px; border:1px solid #ccc; border-radius:8px; box-sizing:border-box; }
   .restable { overflow-x:auto; }
+  /* Корзина в шапке */
+  header nav a.cart-link { background: #E31E24; padding: 7px 14px; border-radius: 20px; opacity: 1; font-weight: 600; }
+  header nav a.cart-link:hover { background: #c3181d; color: #fff; }
+  .cart-badge { background: #fff; color: #E31E24; border-radius: 10px; padding: 0 7px; margin-left: 4px; font-size: 12px; }
+  footer .admin-link { color: #999; }
+  /* Меню + корзина справа (как в Wolt) */
+  .menu-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .menu-layout { grid-template-columns: 1fr; } }
+  .dish { border: 0; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); transition: box-shadow .2s; }
+  .dish:hover { box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  .dish .bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .dish .price { margin: 0; font-size: 16px; }
+  .dish form, .cart-panel form, .step-btns form { display: inline; margin: 0; }
+  .plus, .minus { margin: 0; width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 34px; }
+  .minus { background: #F0F0F0; color: #111; }
+  .minus:hover { background: #e0e0e0; }
+  .step-btns { display: flex; align-items: center; gap: 8px; }
+  .step-btns b { min-width: 18px; text-align: center; }
+  .small .plus, .small .minus { width: 26px; height: 26px; line-height: 26px; font-size: 16px; }
+  .cart-panel { position: sticky; top: 20px; background: #fff; border-radius: 16px; padding: 20px;
+                box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+  .cart-panel h2 { margin: 0 0 4px; font-size: 20px; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+               padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .cart-item .nm { flex: 1; }
+  .cart-item .sum { font-weight: 600; white-space: nowrap; }
+  .cart-line { display: flex; justify-content: space-between; padding: 6px 0; }
+  .cart-total { font-size: 18px; font-weight: 700; border-top: 1px solid #eee; margin-top: 6px; padding-top: 12px; }
+  .free { color: #E31E24; font-weight: 600; }
+  .btn-big { display: block; width: 100%; text-align: center; padding: 14px; font-size: 16px; font-weight: 600; border-radius: 12px; }
+  .link-btn { background: none; color: #777; padding: 0; margin: 0; font-size: 12px; text-decoration: underline; }
+  .link-btn:hover { background: none; color: #E31E24; }
+  .empty-cart { text-align: center; color: #777; padding: 24px 0; }
+  .empty-cart div { font-size: 40px; }
+  .conflict { background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px;
+              border-left: 4px solid #E31E24; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .conflict button { margin-right: 8px; }
+  /* Оформление заказа */
+  .checkout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .checkout { grid-template-columns: 1fr; } }
+  .box { background: #fff; border-radius: 16px; padding: 22px 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06); margin-bottom: 18px; }
+  .box h2 { margin: 0 0 10px; font-size: 18px; }
+  .box input, .box textarea { padding: 12px 14px; border-radius: 10px; font-size: 15px; }
+  .box textarea { width: 100%; border: 1px solid #d4d4d4; font-family: inherit; min-height: 70px; }
+  /* Отслеживание заказа */
+  .track-status { font-size: 30px; font-weight: 800; margin: 6px 0 18px; }
+  .track-status.cancelled { color: #E31E24; }
+  .steps { display: flex; gap: 0; margin: 10px 0 6px; }
+  .steps .st { flex: 1; text-align: center; font-size: 12px; color: #999; position: relative; padding-top: 30px; }
+  .steps .st::before { content: ""; position: absolute; top: 8px; left: 50%; width: 18px; height: 18px; margin-left: -9px;
+                       border-radius: 50%; background: #e5e5e5; z-index: 1; }
+  .steps .st::after { content: ""; position: absolute; top: 15px; left: -50%; width: 100%; height: 4px; background: #e5e5e5; }
+  .steps .st:first-child::after { display: none; }
+  .steps .st.done { color: #111; font-weight: 600; }
+  .steps .st.done::before, .steps .st.done::after { background: #E31E24; }
+  .steps .st.now::before { box-shadow: 0 0 0 5px rgba(227,30,36,.2); }
+  /* Карточки заказов */
+  .order-card { display: flex; justify-content: space-between; align-items: center; background: #fff;
+                border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; text-decoration: none; color: #111;
+                box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .order-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.1); }
+  .order-card .r { font-size: 16px; font-weight: 700; }
+  .order-card .s { font-size: 16px; font-weight: 700; text-align: right; }
+  .login-box { max-width: 380px; margin: 40px auto; }
 </style>
 <script>
   // Если фото не загрузилось: сначала запасное, потом просто серый блок
@@ -75,6 +139,14 @@
     if (img.dataset.backup) { img.src = img.dataset.backup; img.dataset.backup = ''; }
     else { img.style.display = 'none'; }
   }
+  // Запоминаем прокрутку перед отправкой формы корзины и восстанавливаем после перезагрузки
+  document.addEventListener('submit', function (e) {
+    if (e.target.classList.contains('keep')) sessionStorage.setItem('scroll', window.scrollY);
+  });
+  window.addEventListener('load', function () {
+    var y = sessionStorage.getItem('scroll');
+    if (y) { window.scrollTo(0, +y); sessionStorage.removeItem('scroll'); }
+  });
 </script>
 </head>
 <body>
@@ -83,8 +155,13 @@
   <nav>
     <a href="/">Рестораны</a>
     <a href="/my-orders">Мои заказы</a>
+    {% if session.admin %}
+    <!-- Ссылки админа видны только после входа -->
     <a href="/admin">Админ-панель</a>
     <a href="/sql">SQL</a>
+    <a href="/logout">Выйти</a>
+    {% endif %}
+    <a href="/checkout" class="cart-link">Корзина{% if cart_count %} <span class="cart-badge">{{ cart_count }}</span>{% endif %}</a>
   </nav>
 </header>
 <main>
@@ -94,6 +171,7 @@
   {% endfor %}
   {% block content %}{% endblock %}
 </main>
-<footer>Учебный проект: Flask + PostgreSQL · Фото: <a href="https://unsplash.com" target="_blank">Unsplash</a></footer>
+<footer>Учебный проект: Flask + PostgreSQL · Фото: <a href="https://unsplash.com" target="_blank">Unsplash</a>
+  · <a href="/login" class="admin-link">Вход для админа</a></footer>
 </body>
 </html>

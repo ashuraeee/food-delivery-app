@@ -5,40 +5,89 @@
   <h1 class="page-title">{{ rest[1] }} {% if not rest[3] %}<span class="closed">закрыт</span>{% endif %}</h1>
   <p class="hint">{{ rest[2] }}</p>
 
-  <!-- Одна форма: количество блюд + клиент + адрес -->
-  <form method="post" action="/order/create">
-    <input type="hidden" name="restaurant_id" value="{{ rest[0] }}">
+  <!-- Хотели добавить блюдо другого ресторана: спрашиваем -->
+  {% if conflict and cart_rest %}
+  <div class="conflict">
+    <b>В корзине уже есть блюда из «{{ cart_rest[1] }}».</b>
+    <div class="muted">В одном заказе — блюда только одного ресторана. Очистить корзину и добавить это блюдо?</div>
+    <form method="post" action="/cart/add" style="display:inline">
+      <input type="hidden" name="dish_id" value="{{ conflict }}">
+      <input type="hidden" name="replace" value="1">
+      <input type="hidden" name="next" value="/restaurant/{{ rest[0] }}">
+      <button>Очистить и добавить</button>
+    </form>
+    <a href="/restaurant/{{ rest[0] }}" class="muted">Отмена</a>
+  </div>
+  {% endif %}
+
+  <div class="menu-layout">
+    <!-- Блюда -->
     <div class="cards">
       {% for d in dishes %}
+      {% set q = cart.get(d[0]|string, 0) if cart_rest and cart_rest[0] == rest[0] else 0 %}
       <div class="dish">
         {% set ph = photo_d(d[0], d[1]) %}
         <div class="ph"><img src="{{ ph[0] }}" alt="{{ d[1] }}" data-backup="{{ ph[1] }}" onerror="photoError(this)"></div>
         <div class="info">
           <h3>{{ d[1] }}</h3>
           <div class="muted">{{ d[2] or '' }}</div>
-          <div class="price">{{ d[3] }} ₸</div>
-          <div class="qty">
-            <input type="number" name="qty_{{ d[0] }}" value="0" min="0">
-            <span class="muted">шт. в корзину</span>
+          <div class="bottom">
+            <div class="price">{{ d[3]|int }} ₸</div>
+            <div class="step-btns">
+              {% if q %}
+              <form method="post" action="/cart/minus" class="keep">
+                <input type="hidden" name="dish_id" value="{{ d[0] }}">
+                <input type="hidden" name="next" value="/restaurant/{{ rest[0] }}">
+                <button class="minus" title="Убрать">−</button>
+              </form>
+              <b>{{ q }}</b>
+              {% endif %}
+              <form method="post" action="/cart/add" class="keep">
+                <input type="hidden" name="dish_id" value="{{ d[0] }}">
+                <input type="hidden" name="next" value="/restaurant/{{ rest[0] }}">
+                <button class="plus" title="Добавить">+</button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
       {% endfor %}
     </div>
 
-    <div class="card" style="margin-top:18px; max-width:520px">
+    <!-- Корзина справа -->
+    <aside class="cart-panel">
       <h2>Корзина</h2>
-      <label>Клиент</label>
-      <select name="client_id">
-        {% for c in clients %}<option value="{{ c[0] }}">{{ c[1] }}</option>{% endfor %}
-      </select>
-      <label>Адрес (должен принадлежать клиенту)</label>
-      <select name="address_id">
-        {% for a in addresses %}<option value="{{ a[0] }}">{{ a[1] }} — {{ a[2] }}{% if a[3] %} ({{ a[3] }}){% endif %}</option>{% endfor %}
-      </select>
-      <label>Комментарий</label>
-      <input name="comment" placeholder="необязательно">
-      <button>Оформить заказ</button>
-    </div>
-  </form>
+      {% if items %}
+        <div class="muted">{{ cart_rest[1] }}</div>
+        {% for it in items %}
+        <div class="cart-item">
+          <div class="nm">{{ it.name }}<div class="muted">{{ it.price|int }} ₸</div></div>
+          <div class="step-btns small">
+            <form method="post" action="/cart/minus" class="keep">
+              <input type="hidden" name="dish_id" value="{{ it.id }}">
+              <input type="hidden" name="next" value="/restaurant/{{ rest[0] }}">
+              <button class="minus">−</button>
+            </form>
+            <b>{{ it.qty }}</b>
+            <form method="post" action="/cart/add" class="keep">
+              <input type="hidden" name="dish_id" value="{{ it.id }}">
+              <input type="hidden" name="next" value="/restaurant/{{ rest[0] }}">
+              <button class="plus">+</button>
+            </form>
+          </div>
+          <div class="sum">{{ it.sum|int }} ₸</div>
+        </div>
+        {% endfor %}
+        <div class="cart-line"><span>Доставка</span><span class="free">Доставка бесплатно</span></div>
+        <div class="cart-line cart-total"><span>Итого</span><span>{{ total|int }} ₸</span></div>
+        <a href="/checkout" class="btn btn-big">К оформлению</a>
+        <form method="post" action="/cart/clear" style="display:block; text-align:center; margin-top:10px">
+          <input type="hidden" name="next" value="/restaurant/{{ rest[0] }}">
+          <button class="link-btn">Очистить корзину</button>
+        </form>
+      {% else %}
+        <div class="empty-cart"><div>🛒</div>Корзина пуста<br>Нажмите «+», чтобы добавить блюдо</div>
+      {% endif %}
+    </aside>
+  </div>
 {% endblock %}
