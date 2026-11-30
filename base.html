@@ -61,6 +61,13 @@
   .price { font-weight: 700; margin-top: 8px; }
   .qty { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .qty input { width: 70px; }
+  .sqllog { background:#111; color:#eee; border-radius:12px; padding:14px 16px; font-family:Consolas,monospace; font-size:13px; }
+  .sqllog .line { padding:3px 0; border-bottom:1px solid #222; white-space:pre-wrap; }
+  .sqllog .t { color:#777; margin-right:10px; }
+  .sqllog .begin, .sqllog .commit { color:#7CFC9A; font-weight:bold; }
+  .sqllog .rollback, .sqllog .error { color:#FF5A5F; font-weight:bold; }
+  .sqlbox { width:100%; min-height:90px; font-family:Consolas,monospace; font-size:14px; padding:10px; border:1px solid #ccc; border-radius:8px; box-sizing:border-box; }
+  .restable { overflow-x:auto; }
 </style>
 <script>
   // Если фото не загрузилось: сначала запасное, потом просто серый блок
@@ -77,6 +84,7 @@
     <a href="/">Рестораны</a>
     <a href="/my-orders">Мои заказы</a>
     <a href="/admin">Админ-панель</a>
+    <a href="/sql">SQL</a>
   </nav>
 </header>
 <main>

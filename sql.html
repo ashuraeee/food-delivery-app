@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}SQL{% endblock %}
+{% block content %}
+  <h1 class="page-title">SQL</h1>
+  <p class="hint">Здесь видно, какие команды выполняет приложение: BEGIN → INSERT/UPDATE → COMMIT или ROLLBACK</p>
+
+  <div class="card">
+    <h2>Консоль (только SELECT)</h2>
+    <form method="post">
+      <textarea class="sqlbox" name="sql">{{ text }}</textarea>
+      <button>Выполнить</button>
+    </form>
+    {% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+    {% if columns %}
+    <div class="restable"><table>
+      <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+      {% for r in rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+    </table></div>
+    <p class="hint">Строк: {{ rows|length }}</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Журнал транзакций</h2>
+    <div class="sqllog">
+      {% for l in log %}<div class="line {{ l.kind }}"><span class="t">{{ l.time }}</span>{{ l.sql }}</div>
+      {% else %}<div class="line">Пока пусто — сделайте заказ или действие в админке</div>{% endfor %}
+    </div>
+  </div>
+{% endblock %}

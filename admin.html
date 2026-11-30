@@ -90,4 +90,12 @@
       {% endfor %}
     </table>
   </div>
+  <!-- Журнал SQL последних операций -->
+  <div class="card">
+    <h2>Журнал SQL (последние команды) — <a href="/sql">открыть полностью</a></h2>
+    <div class="sqllog">
+      {% for l in log %}<div class="line {{ l.kind }}"><span class="t">{{ l.time }}</span>{{ l.sql }}</div>
+      {% else %}<div class="line">Пока пусто — выполните любое действие</div>{% endfor %}
+    </div>
+  </div>
 {% endblock %}

@@ -2,6 +2,8 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 import psycopg2
 import os
+import psycopg2.extensions
+from datetime import datetime
 
 # Настройки подключения к базе данных (поменяйте под себя)
 DB_NAME = 'food_delivery'
@@ -19,17 +21,57 @@ app.secret_key = 'student-secret-key'
 STATUSES = ['created', 'accepted', 'cooking', 'ready', 'in_delivery', 'delivered', 'cancelled']
 
 
-# Подключение к базе
-def get_conn():
+# ===== ЖУРНАЛ SQL: все команды изменений видны на странице /sql =====
+SQL_LOG = []
+
+
+def log_sql(text, kind):
+    SQL_LOG.insert(0, {'time': datetime.now().strftime('%H:%M:%S'), 'sql': text, 'kind': kind})
+    del SQL_LOG[80:]
+
+
+# Курсор, который записывает каждую команду в журнал (BEGIN ставится перед первой командой)
+class LogCursor(psycopg2.extensions.cursor):
+    def execute(self, sql, params=None):
+        text = self.mogrify(sql, params).decode()
+        if self.connection.status == psycopg2.extensions.STATUS_READY:
+            log_sql('BEGIN;', 'begin')
+        try:
+            result = super().execute(sql, params)
+            log_sql(text.strip() + ';', 'sql')
+            return result
+        except Exception as e:
+            log_sql(text.strip() + ';\n-- ОШИБКА: ' + str(e).split('\n')[0], 'error')
+            raise
+
+
+# Соединение, которое записывает COMMIT и ROLLBACK
+class LogConnection(psycopg2.extensions.connection):
+    def commit(self):
+        super().commit()
+        log_sql('COMMIT;', 'commit')
+
+    def rollback(self):
+        super().rollback()
+        log_sql('ROLLBACK;', 'rollback')
+
+
+# Подключение к базе (log=True — команды попадают в журнал)
+def get_conn(log=True):
+    factory = LogConnection if log else psycopg2.extensions.connection
     if DATABASE_URL:
-        return psycopg2.connect(DATABASE_URL)
-    return psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASSWORD,
-                            host=DB_HOST, port=DB_PORT)
+        conn = psycopg2.connect(DATABASE_URL, connection_factory=factory)
+    else:
+        conn = psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASSWORD,
+                                host=DB_HOST, port=DB_PORT, connection_factory=factory)
+    if log:
+        conn.cursor_factory = LogCursor
+    return conn
 
 
 # Выполнить SELECT и вернуть все строки
 def query(sql, params=None):
-    conn = get_conn()
+    conn = get_conn(log=False)
     cur = conn.cursor()
     cur.execute(sql, params)
     rows = cur.fetchall()
@@ -208,7 +250,32 @@ def admin():
                       ORDER BY o.order_id DESC LIMIT 15""")
     total = query("SELECT COUNT(*) FROM orders")[0][0]
     return render_template('admin.html', couriers=couriers, orders=orders,
-                           total=total, statuses=STATUSES)
+                           total=total, statuses=STATUSES, log=SQL_LOG[:12])
+
+
+# ===== SQL: журнал команд + консоль для SELECT =====
+@app.route('/sql', methods=['GET', 'POST'])
+def sql_page():
+    text = request.form.get('sql', 'SELECT * FROM orders ORDER BY order_id DESC LIMIT 10')
+    columns, rows, error = [], [], None
+    if request.method == 'POST':
+        conn = get_conn()
+        try:
+            # Консоль только для чтения: изменить данные отсюда нельзя
+            conn.set_session(readonly=True)
+            cur = conn.cursor()
+            cur.execute(text)
+            if cur.description:
+                columns = [d[0] for d in cur.description]
+                rows = cur.fetchmany(200)
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            error = str(e).split('\n')[0]
+        finally:
+            conn.close()
+    return render_template('sql.html', log=SQL_LOG, text=text, columns=columns,
+                           rows=rows, error=error)
 
 
 # Общая функция: выполнить одну команду изменения в транзакции
