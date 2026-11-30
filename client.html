@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="page-title">Рестораны</h1>
+  <p class="hint">Выберите ресторан, чтобы открыть меню</p>
+  <div class="cards">
+    {% for r in restaurants %}
+    <a class="rest" href="/restaurant/{{ r[0] }}">
+      {% set ph = photo_r(r[0]) %}
+      <div class="ph"><img src="{{ ph[0] }}" alt="{{ r[1] }}" data-backup="{{ ph[1] }}" onerror="photoError(this)"></div>
+      <div class="info">
+        <h3>{{ r[1] }} {% if not r[3] %}<span class="closed">закрыт</span>{% endif %}</h3>
+        <div class="muted">{{ r[2] }}</div>
+        <div class="muted">★ {{ r[4] }} · блюд: {{ r[5] }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+{% endblock %}

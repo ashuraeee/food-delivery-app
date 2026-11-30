@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}Доставка еды{% endblock %}</title>
+<style>
+  /* Цвета: чёрный / белый / красный */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F7F7F7; color: #111;
+         font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; }
+  a { color: #111; }
+  header { background: #111; color: #fff; padding: 14px 32px; display: flex;
+           align-items: center; justify-content: space-between; }
+  header .logo { color: #fff; text-decoration: none; font-size: 20px; font-weight: 700; }
+  header .logo span { color: #E31E24; }
+  header nav a { color: #fff; text-decoration: none; margin-left: 20px; opacity: .85; }
+  header nav a:hover { opacity: 1; color: #E31E24; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
+  footer { text-align: center; color: #777; font-size: 12px; padding: 20px; border-top: 1px solid #e5e5e5; }
+  .page-title { margin: 0 0 6px; font-size: 24px; }
+  .hint { color: #777; font-size: 12px; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; color: #111; }
+  label { display: block; margin: 8px 0 3px; color: #555; font-size: 13px; }
+  select, input { width: 100%; padding: 8px 10px; border: 1px solid #d4d4d4; border-radius: 8px;
+                  font-size: 14px; background: #fff; color: #111; }
+  .row { display: flex; gap: 8px; }
+  .row select { flex: 1; }
+  button, .btn { margin-top: 12px; background: #E31E24; color: #fff; border: 0; border-radius: 8px;
+           padding: 9px 16px; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .btn:hover { background: #c3181d; }
+  button.danger { background: #111; }
+  button.danger:hover { background: #333; }
+  .flash { padding: 12px 16px; border-radius: 10px; margin-bottom: 10px; }
+  .flash.ok { background: #fff; color: #111; border: 1px solid #d4d4d4; border-left: 4px solid #111; }
+  .flash.err { background: #fdeced; color: #8a0f13; border: 1px solid #f3b4b6; border-left: 4px solid #E31E24; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; }
+  th { color: #777; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  /* Статусы заказа */
+  .badge { padding: 2px 9px; border-radius: 10px; font-size: 12px; background: #eee; color: #111; }
+  .b-delivered { background: #111; color: #fff; }
+  .b-cancelled { background: #fdeced; color: #8a0f13; }
+  .b-in_delivery, .b-ready, .b-cooking { background: #E31E24; color: #fff; }
+  /* Карточки ресторанов и блюд */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .rest { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden;
+          text-decoration: none; color: #111; display: block; }
+  .rest:hover { border-color: #111; }
+  /* Серый блок с эмодзи, если фото не загрузилось */
+  .ph { height: 160px; background: #e5e5e5; position: relative; }
+  .ph::before { content: "🍽"; font-size: 44px; position: absolute; top: 50%; left: 50%;
+                transform: translate(-50%, -50%); opacity: .5; }
+  .rest img, .dish img { position: relative; width: 100%; height: 160px; object-fit: cover; display: block; background: #ddd; }
+  .rest .info, .dish .info { padding: 12px 14px; }
+  .rest h3, .dish h3 { margin: 0 0 4px; font-size: 16px; }
+  .muted { color: #777; font-size: 13px; }
+  .closed { background: #111; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+  .dish { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; }
+  .price { font-weight: 700; margin-top: 8px; }
+  .qty { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .qty input { width: 70px; }
+</style>
+<script>
+  // Если фото не загрузилось: сначала запасное, потом просто серый блок
+  function photoError(img) {
+    if (img.dataset.backup) { img.src = img.dataset.backup; img.dataset.backup = ''; }
+    else { img.style.display = 'none'; }
+  }
+</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Доставка <span>еды</span></a>
+  <nav>
+    <a href="/">Рестораны</a>
+    <a href="/my-orders">Мои заказы</a>
+    <a href="/admin">Админ-панель</a>
+  </nav>
+</header>
+<main>
+  <!-- Сообщения об успехе / ошибке -->
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Учебный проект: Flask + PostgreSQL · Фото: <a href="https://unsplash.com" target="_blank">Unsplash</a></footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ rest[1] }} — меню{% endblock %}
+{% block content %}
+  <a href="/" class="muted">← Все рестораны</a>
+  <h1 class="page-title">{{ rest[1] }} {% if not rest[3] %}<span class="closed">закрыт</span>{% endif %}</h1>
+  <p class="hint">{{ rest[2] }}</p>
+
+  <!-- Одна форма: количество блюд + клиент + адрес -->
+  <form method="post" action="/order/create">
+    <input type="hidden" name="restaurant_id" value="{{ rest[0] }}">
+    <div class="cards">
+      {% for d in dishes %}
+      <div class="dish">
+        {% set ph = photo_d(d[0], d[1]) %}
+        <div class="ph"><img src="{{ ph[0] }}" alt="{{ d[1] }}" data-backup="{{ ph[1] }}" onerror="photoError(this)"></div>
+        <div class="info">
+          <h3>{{ d[1] }}</h3>
+          <div class="muted">{{ d[2] or '' }}</div>
+          <div class="price">{{ d[3] }} ₸</div>
+          <div class="qty">
+            <input type="number" name="qty_{{ d[0] }}" value="0" min="0">
+            <span class="muted">шт. в корзину</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="margin-top:18px; max-width:520px">
+      <h2>Корзина</h2>
+      <label>Клиент</label>
+      <select name="client_id">
+        {% for c in clients %}<option value="{{ c[0] }}">{{ c[1] }}</option>{% endfor %}
+      </select>
+      <label>Адрес (должен принадлежать клиенту)</label>
+      <select name="address_id">
+        {% for a in addresses %}<option value="{{ a[0] }}">{{ a[1] }} — {{ a[2] }}{% if a[3] %} ({{ a[3] }}){% endif %}</option>{% endfor %}
+      </select>
+      <label>Комментарий</label>
+      <input name="comment" placeholder="необязательно">
+      <button>Оформить заказ</button>
+    </div>
+  </form>
+{% endblock %}

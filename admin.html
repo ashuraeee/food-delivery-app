@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель{% endblock %}
+{% block content %}
+  <h1 class="page-title">Админ-панель</h1>
+  <p class="hint">Каждая операция — отдельная транзакция (COMMIT / ROLLBACK)</p>
+  <div class="grid">
+    <div>
+      <!-- 2. Сменить статус -->
+      <div class="card">
+        <h2>1. Сменить статус</h2>
+        <p class="hint">created → accepted → cooking → ready → in_delivery → delivered</p>
+        <form method="post" action="/order/status">
+          <div class="row">
+            <input type="number" name="order_id" placeholder="№ заказа" required style="width:110px">
+            <select name="status">
+              {% for s in statuses %}<option>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+          <button>Сменить статус</button>
+        </form>
+      </div>
+
+      <!-- 3. Назначить курьера -->
+      <div class="card">
+        <h2>2. Назначить курьера</h2>
+        <form method="post" action="/order/courier">
+          <div class="row">
+            <input type="number" name="order_id" placeholder="№ заказа" required style="width:110px">
+            <select name="courier_id">
+              {% for k in couriers %}<option value="{{ k[0] }}">{{ k[1] }}{% if not k[2] %} (не на смене){% endif %}</option>{% endfor %}
+            </select>
+          </div>
+          <button>Назначить</button>
+        </form>
+      </div>
+
+      <!-- 4. Отменить заказ -->
+      <div class="card">
+        <h2>3. Отменить заказ</h2>
+        <p class="hint">Отмена возможна только из created / accepted</p>
+        <form method="post" action="/order/cancel">
+          <input type="number" name="order_id" placeholder="№ заказа" required>
+          <button class="danger">Отменить заказ</button>
+        </form>
+      </div>
+    </div>
+
+    <div>
+      <!-- 5. Оставить отзыв -->
+      <div class="card">
+        <h2>4. Оставить отзыв</h2>
+        <p class="hint">Только для доставленного заказа, один отзыв на заказ</p>
+        <form method="post" action="/review">
+          <label>№ заказа</label>
+          <input type="number" name="order_id" required>
+          <div class="row">
+            <div style="flex:1"><label>Оценка ресторана</label>
+              <select name="restaurant_rating">{% for n in [5,4,3,2,1] %}<option>{{ n }}</option>{% endfor %}</select></div>
+            <div style="flex:1"><label>Оценка курьера</label>
+              <select name="courier_rating"><option value="">—</option>{% for n in [5,4,3,2,1] %}<option>{{ n }}</option>{% endfor %}</select></div>
+          </div>
+          <label>Комментарий</label>
+          <input name="comment">
+          <button>Оставить отзыв</button>
+        </form>
+      </div>
+
+      <!-- 6. Демо ROLLBACK -->
+      <div class="card">
+        <h2>5. Демо ROLLBACK</h2>
+        <p class="hint">BEGIN → INSERT заказа → INSERT блюда другого ресторана → ошибка триггера → ROLLBACK</p>
+        <form method="post" action="/demo/rollback">
+          <button class="danger">Запустить демо</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Последние заказы -->
+  <div class="card">
+    <h2>6. Последние 15 заказов <span class="hint">(всего в базе: {{ total }})</span></h2>
+    <table>
+      <tr><th>№</th><th>Клиент</th><th>Ресторан</th><th>Статус</th><th>Сумма, ₸</th><th>Курьер</th><th>Создан</th></tr>
+      {% for o in orders %}
+      <tr>
+        <td>{{ o[0] }}</td><td>{{ o[1] }}</td><td>{{ o[2] }}</td>
+        <td><span class="badge b-{{ o[3] }}">{{ o[3] }}</span></td>
+        <td>{{ o[4] }}</td><td>{{ o[5] }}</td><td>{{ o[6].strftime('%d.%m.%Y %H:%M') }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}
